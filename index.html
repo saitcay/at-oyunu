@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Doğlacık yolu</title>
+<meta name="claude:search" content="Karabük ilinin bütün ilçelerine ve köylerine at sürülen yumuşak anime tarzında 3D yol oyunu. Ana yol Karabük'ten Eskipazar üzerinden Doğlacık köyüne gider. Yollar, dereler, köyler ve yükseklikler gerçek harita verisinden gelir. Oyuncu yolu binicinin gözünden veya kuşbakışı görür, çitlerden atlar, atına meyve yedirir, köyleri keşfeder. First-person horse riding game, 3D open world, real map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{--mavi:#0b4a94;--ak:#fff;--kara:#14202c;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#8a9a5b;color:var(--ak);font:16px/1.45 Overpass,"Trebuchet MS",sans-serif}
+#sahne,#uc{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:600 16px/1.2 Overpass,"Trebuchet MS",sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:2px solid #fff;background:var(--mavi);color:#fff;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button[aria-pressed=true]{background:#fff;color:var(--mavi);border-color:var(--mavi)}
+:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
+.levha{background:var(--mavi);border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 3px var(--mavi),0 5px 16px #0005}
+#gosterge{position:fixed;left:15px;top:15px;width:min(330px,calc(100vw - 150px));padding:12px 14px}
+#kalan{font-weight:800;font-size:22px;line-height:1.15}
+#nerede{font-size:15px}
+.cizgi{height:8px;border-radius:4px;background:#ffffff40;margin-top:8px;position:relative}
+.cizgi i{display:block;height:100%;border-radius:4px;background:#fff;width:0}
+#enerji i{background:#8fe07a}#enerji.az i{background:#ff8a6b}
+label{font-weight:600}
+select,input{font:600 16px/1.2 Overpass,"Trebuchet MS",sans-serif;min-height:44px;padding:8px 12px;border-radius:8px;border:2px solid #fff;background:#fff;color:var(--kara)}
+#sec .kart{width:min(560px,100%);display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 32px)}
+#ara{width:100%}#ilceler{display:flex;flex-wrap:wrap;gap:6px}#ilceler button{font-size:14px;padding:6px 12px}
+#liste{overflow:auto;flex:1 1 300px;min-height:120px;display:flex;flex-direction:column;gap:6px;padding:3px}
+#liste button{flex:none;text-align:left;border-color:#ffffff59}#liste span{display:block;font-weight:400;font-size:14px}
+#say{font-size:14px;margin:0}.ust{display:flex;justify-content:space-between;align-items:center;gap:12px}h2{margin:0;font-size:26px;line-height:1.1}
+.et{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}
+#mini{position:fixed;right:15px;top:15px;width:112px;height:112px;border-radius:50%;padding:0;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 14px #0005}
+#mini canvas{width:100%;height:100%;display:block}
+#tus{position:fixed;right:15px;top:139px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#tus button{font-size:14px;padding:8px 12px}
+#eylem{position:fixed;right:18px;bottom:26px;display:flex;gap:12px;align-items:flex-end}
+#eylem button{width:84px;height:84px;padding:0;border-radius:50%;font-size:15px}
+#zip{margin-bottom:44px}
+#cubuk{position:fixed;left:12px;bottom:12px;width:160px;height:220px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#halka{position:absolute;left:12px;bottom:12px;width:136px;height:136px;border-radius:50%;background:#14202c59;border:3px solid #ffffffd9}
+#halka::before{content:"";position:absolute;left:50%;top:8px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom:10px solid #ffffffd9}
+#topuz{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fff;box-shadow:0 3px 10px #0006}
+#kossim{position:absolute;left:54px;top:16px;width:52px;height:52px;border-radius:50%;background:#14202c80;border:2px solid #ffffffd9;display:grid;place-items:center;pointer-events:none}
+#kossim svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kos #topuz{background:#ffd23e}.kos #kossim{background:none;border-color:transparent}.kos #kossim svg{stroke:#14202c}
+.kilit #halka{border-color:#ffd23e}
+#koy{position:fixed;left:50%;top:27%;transform:translateX(-50%);background:#fff;color:var(--kara);border:4px solid var(--kara);border-radius:6px;padding:10px 24px;text-align:center;max-width:calc(100vw - 32px);box-shadow:0 5px 16px #0005;pointer-events:none;opacity:0;transition:opacity .35s}
+#koy.var{opacity:1}#koy b{display:block;font-size:26px;line-height:1.15;font-weight:800}
+.perde{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:#0c1a2a66}
+.kart{padding:26px;width:min(500px,100%)}
+h1{font-size:clamp(34px,8vw,48px);line-height:1.02;margin:0 0 12px;font-weight:800}
+.kart p{margin:0 0 14px}.kart dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;margin:0 0 18px;font-size:15px}
+dt{font-weight:800}dd{margin:0}
+.sira{display:flex;gap:10px;flex-wrap:wrap}.ana{background:#fff;color:var(--mavi)}
+.kay{font-size:13px;margin:16px 0 0!important}
+#harita{background:#26392f;display:block;place-items:normal;padding:0}
+#hbas{position:sticky;top:0;z-index:1;display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--mavi)}
+#buyuk{display:block;margin:auto;width:min(1000px,100%)}
+@media(max-width:560px){#kalan{font-size:19px}#eylem{right:12px;gap:8px}#eylem button{width:74px;height:74px;font-size:14px}.kart{padding:20px}}
+@media(max-height:560px){#gosterge{width:240px;padding:8px 14px}.et:has(#sayim){display:none}#tus{top:15px;right:140px;flex-flow:row wrap;justify-content:flex-end;width:calc(100vw - 500px)}}
+@media(prefers-reduced-motion:reduce){#koy{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="sahne" aria-label="Atın kuşbakışı görünümü"></canvas>
+<canvas id="uc" aria-label="Binicinin gözünden yol" hidden></canvas>
+<div id="oyunUst" hidden>
+  <div id="gosterge" class="levha">
+    <div id="kalan"></div><div id="nerede"></div>
+    <div class="cizgi" id="yolc"><i></i></div>
+    <div class="et"><span>Atın gücü</span><span id="saat"></span></div>
+    <div class="cizgi" id="enerji"><i></i></div>
+    <div class="et"><span id="sayim"></span></div>
+  </div>
+  <button id="mini" aria-label="Haritayı aç"><canvas width="224" height="224"></canvas></button>
+  <div id="tus">
+    <button id="yersec">Nereye?</button>
+    <button id="oto" aria-pressed="false">Yolu at bulsun</button>
+    <button id="gorus">Kuşbakışı</button>
+    <button id="yakin">Uzaklaş</button>
+    <button id="ses" aria-pressed="true">Ses açık</button>
+  </div>
+  <div id="eylem"><button id="dort" aria-pressed="false">Dörtnala</button><button id="zip">Zıpla</button></div>
+  <div id="cubuk" aria-label="Yön konsolu">
+    <div id="halka"><div id="topuz"></div></div>
+    <div id="kossim"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="4" r="1.6"/><path d="M6 9.5l4-2.5 3.5 1-3 5.5 3.5 2.5-1 5M10.5 13.5L8.5 17H4M13.5 8l2 3h3.5"/></svg></div>
+  </div>
+</div>
+<div id="koy" role="status"><b></b><span></span></div>
+
+<div id="basla" class="perde"><div class="kart levha">
+  <h1>Doğlacık yolu</h1>
+  <p>Karabük'ten yola çık, Eskipazar'dan geç, atınla köye var: 56 kilometre, yaklaşık yarım saat. İstersen başka bir ilçeye ya da köye sür, ilin 294 yerleşiminin hepsine yol var.</p>
+  <p id="ucyok" hidden>Bu cihazda binici kamerası açılamadı. Oyun kuşbakışı çalışıyor.</p>
+  <dl>
+    <dt>Yürü</dt><dd>Sol alttaki yön konsolunu gideceğin yöne it, at oraya gider. Klavyede ok tuşları.</dd>
+    <dt>Bak</dt><dd>Ekranın boş yerini kaydır, kamera döner.</dd>
+    <dt>Dörtnala</dt><dd>Topuzu öndeki koşu simgesine it ve bırak, at koşmaya devam eder. Konsola dokununca durur. Klavyede Shift. At yorulur, durunca dinlenir.</dd>
+    <dt>Zıpla</dt><dd>Boşluk. Çit, kütük ve saman balyalarının üstünden atla.</dd>
+    <dt>Besle</dt><dd>Yol kenarındaki meyvelerin üstünden geç, at yer ve güçlenir. Dere kenarında durunca su içer.</dd>
+    <dt>Harita</dt><dd>M</dd>
+    <dt>Kamera</dt><dd>V: binicinin gözü, atın arkası, kuşbakışı</dd>
+  </dl>
+  <div class="sira"><button id="devam" class="ana" hidden>Devam et</button><button id="yeni" class="ana">Doğlacık'a git</button><button id="baska">Başka yer seç</button></div>
+  <p style="margin:14px 0 0"><label>Nereden: <select id="nereden"></select></label></p>
+  <p class="kay">Harita verisi: <a href="https://www.openstreetmap.org/copyright" style="color:inherit">© OpenStreetMap katkıcıları</a>. Yükseklik: AWS Terrain Tiles. Yollar, dereler ve 9.000 kadar binanın yeri gerçek. Bina yükseklikleri ve renkleri, köy evlerinin çoğu, ağaçlar ve Kardemir'in içi temsilidir.</p>
+</div></div>
+
+<div id="son" class="perde" hidden><div class="kart levha">
+  <h1 id="sonad"></h1><p id="ozet"></p>
+  <div class="sira"><button id="gez" class="ana">Burada gezin</button><button id="bastan">Yeni yer seç</button></div>
+</div></div>
+
+<div id="sec" class="perde" hidden><div class="kart levha" role="dialog" aria-label="Gidilecek yeri seç">
+  <div class="ust"><h2>Nereye gidelim?</h2><button id="skapat">Kapat</button></div>
+  <input id="ara" type="search" placeholder="Köy, mahalle ya da yer adı" aria-label="Yer ara" autocomplete="off">
+  <div id="ilceler"></div><p id="say" role="status"></p><div id="liste"></div>
+</div></div>
+
+<div id="harita" class="perde" hidden>
+  <div id="hbas"><strong id="hyazi"></strong><span class="sira" style="flex-wrap:nowrap"><button id="holcek"></button><button id="hkapat">Kapat</button></span></div>
+  <canvas id="buyuk"></canvas>
+</div>
+<script src="veri.js"></script>
+<script src="bina.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="model.js"></script>
+<script src="binici.js"></script>
+<script src="oyun.js"></script>
+</body>
+</html>
